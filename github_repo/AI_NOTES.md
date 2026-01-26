@@ -21,3 +21,4 @@ Claude's initial drag gesture implementation had a subtle bug: it attached `mous
 No other AI tools were used alongside Claude. All scaffolding, debugging, and code review was done through the same Claude session.
 
 
+
