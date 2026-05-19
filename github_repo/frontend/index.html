@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwipeVote 🎬 — 105 Movies</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d0d14;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;user-select:none}
+#app{width:360px;height:680px;background:#0d0d14;border-radius:24px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #1a1a2e;position:relative}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px;flex-shrink:0}
+.logo{font-size:18px;font-weight:800;letter-spacing:2px;color:#fff}.logo em{color:#7c6fff;font-style:normal}
+.tabs{display:flex;background:#13131a;border-radius:8px;border:1px solid #222}
+.tab{border:none;background:none;color:#555;font-size:12px;font-weight:600;padding:5px 12px;cursor:pointer;border-radius:6px;transition:all .2s}
+.tab.on{background:#7c6fff;color:#fff}
+.body{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:6px 14px 10px}
+.stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center}
+.card{position:absolute;width:310px;height:420px;border-radius:18px;overflow:hidden;background:#111;box-shadow:0 20px 60px rgba(0,0,0,.8)}
+.card.c1{transform:scale(0.95)translateY(12px);z-index:1;pointer-events:none}
+.card.c2{transform:scale(0.90)translateY(24px);z-index:0;pointer-events:none}
+.card.c0{z-index:3}
+.card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.grad{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.95)0%,rgba(0,0,0,.3)55%,transparent 100%)}
+.info{position:absolute;bottom:0;left:0;right:0;padding:14px}
+.cat{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#7c6fff;background:rgba(124,111,255,.15);border:1px solid rgba(124,111,255,.3);border-radius:4px;padding:2px 6px;display:inline-block;margin-bottom:5px}
+.ttl{font-size:20px;font-weight:800;color:#fff;line-height:1.1;margin-bottom:3px}
+.dsc{font-size:11px;color:rgba(255,255,255,.6);line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.yes-stamp,.no-stamp{position:absolute;top:30px;font-size:44px;font-weight:900;letter-spacing:3px;border:5px solid;border-radius:8px;padding:2px 14px;opacity:0;pointer-events:none;z-index:10;line-height:1.1}
+.yes-stamp{left:20px;color:#00e676;border-color:#00e676;transform:rotate(-15deg)}
+.no-stamp{right:20px;color:#ff1744;border-color:#ff1744;transform:rotate(15deg)}
+.btns{display:flex;align-items:center;justify-content:center;gap:18px;padding:8px 0 2px;flex-shrink:0}
+.btn{border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;transition:transform .12s}
+.btn:active{transform:scale(.85)!important}
+.bno{width:58px;height:58px;background:rgba(255,23,68,.1);border:2px solid rgba(255,23,68,.4);color:#ff1744}
+.byes{width:58px;height:58px;background:rgba(0,230,118,.1);border:2px solid rgba(0,230,118,.4);color:#00e676}
+.bskip{width:44px;height:44px;background:rgba(255,255,255,.05);border:1px solid #222;color:#555;font-size:17px}
+.rvw{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.rhdr{padding:6px 14px 8px;flex-shrink:0}
+.rtitle{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#555;margin-bottom:8px}
+.frow{display:flex;gap:5px}
+.fb{background:#13131a;border:1px solid #222;color:#555;font-size:10px;padding:4px 10px;border-radius:20px;cursor:pointer;white-space:nowrap}
+.fb.on{background:#7c6fff;border-color:#7c6fff;color:#fff}
+.rlist{flex:1;overflow-y:auto;padding:4px 12px 12px}
+.ri{display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;background:#13131a;border:1px solid #1a1a2e;margin-bottom:5px}
+.rrank{font-size:16px;font-weight:800;color:#555;width:22px;text-align:center;flex-shrink:0}
+.gg{color:#ffd700}.ss{color:#c0c0c0}.bb{color:#cd7f32}
+.rthumb{width:40px;height:56px;border-radius:6px;object-fit:cover;flex-shrink:0;background:#222}
+.rinfo{flex:1;min-width:0}
+.rttl{font-weight:700;font-size:12px;color:#eee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.rbar{height:4px;background:rgba(255,23,68,.2);border-radius:2px;margin-bottom:3px;overflow:hidden}
+.rfill{height:100%;background:#00e676;border-radius:2px}
+.rnums{display:flex;gap:7px;font-size:10px}
+.yn{color:#00e676}.nn{color:#ff1744}.pn{color:#555;font-weight:700}
+.end{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.em{font-size:52px;margin-bottom:10px}
+.etl{font-size:24px;font-weight:800;color:#fff;margin-bottom:8px}
+.esb{color:#555;font-size:13px;line-height:1.6;margin-bottom:20px}
+.estats{display:flex;gap:14px;margin-bottom:20px}
+.sbox{background:#13131a;border:1px solid #1a1a2e;border-radius:12px;padding:12px 20px;text-align:center}
+.snum{font-size:28px;font-weight:800}
+.snum.y{color:#00e676}.snum.n{color:#ff1744}
+.slbl{font-size:10px;color:#555;margin-top:2px}
+.ecta{background:#7c6fff;color:#fff;border:none;border-radius:10px;padding:11px 26px;font-size:13px;font-weight:700;cursor:pointer}
+.rst-btn{background:rgba(124,111,255,.15);border:1px solid rgba(124,111,255,.4);color:#7c6fff;font-size:11px;font-weight:600;padding:6px 14px;border-radius:8px;cursor:pointer;margin-left:8px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div class="logo">SWIPE<em>VOTE</em> <span style="font-size:10px;color:#555;font-weight:400;letter-spacing:0">105 films</span></div>
+    <div style="display:flex;align-items:center">
+      <button class="rst-btn" onclick="resetApp()">↺ Reset</button>
+      <div class="tabs" style="margin-left:6px">
+        <button class="tab on" id="t1" onclick="sv('swipe')">🎬</button>
+        <button class="tab" id="t2" onclick="sv('results')">📊</button>
+      </div>
+    </div>
+  </div>
+  <div class="body" id="body"></div>
+</div>
+
+<script>
+const M=[
+  {id:1,t:"The Shawshank Redemption",d:"Two imprisoned men bond over years, finding solace and eventual redemption.",i:"https://image.tmdb.org/t/p/w500/lyQBXzOQSuE59IsHyhrp0qIiPAz.jpg",c:"Drama"},
+  {id:2,t:"The Godfather",d:"The aging patriarch of an organized crime dynasty transfers control to his reluctant son.",i:"https://image.tmdb.org/t/p/w500/3bhkrj58Vtu7enYsLeleqKKo4bo.jpg",c:"Crime"},
+  {id:3,t:"The Dark Knight",d:"Batman faces the Joker, a mastermind who wants to plunge Gotham into anarchy.",i:"https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",c:"Action"},
+  {id:4,t:"Pulp Fiction",d:"The lives of two mob hitmen and a boxer intertwine in tales of violence and redemption.",i:"https://image.tmdb.org/t/p/w500/d5iIlFn5s0ImszYzBPb8JPIfbXD.jpg",c:"Crime"},
+  {id:5,t:"Forrest Gump",d:"Forrest Gump witnesses and influences several defining historical events in 20th century America.",i:"https://image.tmdb.org/t/p/w500/arw2vcBveWOVZr6pxd9XTd1TdQa.jpg",c:"Drama"},
+  {id:6,t:"Inception",d:"A thief who steals corporate secrets through dream-sharing technology is given one last task.",i:"https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",c:"Sci-Fi"},
+  {id:7,t:"The Matrix",d:"A computer hacker learns about the true nature of his reality and his role in its war.",i:"https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",c:"Sci-Fi"},
+  {id:8,t:"Goodfellas",d:"The story of Henry Hill and his life in the mob, covering his rise and brutal fall.",i:"https://image.tmdb.org/t/p/w500/aKuFiU82s5ISJpGZp7YkIr3kCUd.jpg",c:"Crime"},
+  {id:9,t:"Schindler's List",d:"In German-occupied Poland, industrialist Oskar Schindler saves Jews from the Holocaust.",i:"https://image.tmdb.org/t/p/w500/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg",c:"Drama"},
+  {id:10,t:"Interstellar",d:"A team of explorers travels through a wormhole in space to ensure humanity's survival.",i:"https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",c:"Sci-Fi"},
+  {id:11,t:"Fight Club",d:"An insomniac office worker and a soap salesman build a network of underground fight clubs.",i:"https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg",c:"Drama"},
+  {id:12,t:"The Lord of the Rings: Fellowship",d:"A meek Hobbit and companions set out on a journey to destroy the powerful One Ring.",i:"https://image.tmdb.org/t/p/w500/6oom5QYQ2yQTMJIbnvbkBL9cHo6.jpg",c:"Fantasy"},
+  {id:13,t:"Gladiator",d:"A former Roman General sets out to exact vengeance against the corrupt emperor who murdered his family.",i:"https://image.tmdb.org/t/p/w500/ty8TGRuvJLPUmAR1H1nRIsgwvim.jpg",c:"Action"},
+  {id:14,t:"The Lion King",d:"Lion prince Simba flees his kingdom after his father's murder and must eventually reclaim his throne.",i:"https://image.tmdb.org/t/p/w500/sKCr78MXSLixwmZ8DyJLrpMsd15.jpg",c:"Animation"},
+  {id:15,t:"Jurassic Park",d:"A pragmatic paleontologist visits a theme park of cloned dinosaurs on an island in Costa Rica.",i:"https://image.tmdb.org/t/p/w500/oU7Oq2kFAAlGqbU4VoAE36g4hoI.jpg",c:"Sci-Fi"},
+  {id:16,t:"Back to the Future",d:"Marty McFly is sent back in time to 1955 where he must ensure his parents fall in love.",i:"https://image.tmdb.org/t/p/w500/fNOH9f1aA7XRTzl1sAOx9iF553Q.jpg",c:"Sci-Fi"},
+  {id:17,t:"Titanic",d:"A love affair between a first-class socialite and a poor artist on the ill-fated voyage.",i:"https://image.tmdb.org/t/p/w500/9xjZS2rlVxm8SFx8kPC3aIGCOYQ.jpg",c:"Romance"},
+  {id:18,t:"Avengers: Endgame",d:"The Avengers assemble once more to reverse Thanos's actions and restore balance to the universe.",i:"https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg",c:"Action"},
+  {id:19,t:"Parasite",d:"A poor family schemes to infiltrate a wealthy household in this Oscar-winning dark comedy thriller.",i:"https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",c:"Thriller"},
+  {id:20,t:"Spirited Away",d:"A girl wanders into a world ruled by gods, witches, and spirits while her parents are transformed.",i:"https://image.tmdb.org/t/p/w500/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg",c:"Animation"},
+  {id:21,t:"The Prestige",d:"Two magicians engage in a bitter rivalry that leads to obsession and dangerous consequences.",i:"https://image.tmdb.org/t/p/w500/bdN3gXuIZYaJP6s5KBPgowMfOQj.jpg",c:"Thriller"},
+  {id:22,t:"Whiplash",d:"A promising young drummer enrolls at a conservatory where he meets an intensely abusive instructor.",i:"https://image.tmdb.org/t/p/w500/7fn624j5lj3xTme2SgiLCeuedmO.jpg",c:"Drama"},
+  {id:23,t:"The Grand Budapest Hotel",d:"A legendary concierge and his young protégé become embroiled in theft and murder.",i:"https://image.tmdb.org/t/p/w500/eWdyYQreja6JGCzqHWXpWHDrrPo.jpg",c:"Comedy"},
+  {id:24,t:"La La Land",d:"An aspiring actress and a jazz musician fall in love while pursuing their dreams in LA.",i:"https://image.tmdb.org/t/p/w500/uDO8zWDhfWwoFdKS4fzkUJt0Rf0.jpg",c:"Romance"},
+  {id:25,t:"Mad Max: Fury Road",d:"In a post-apocalyptic wasteland, Max teams with a rebel warrior to flee a tyrannical warlord.",i:"https://image.tmdb.org/t/p/w500/8tZYtuWezp8JbcsvHYO0O46tFbo.jpg",c:"Action"},
+  {id:26,t:"The Revenant",d:"A frontiersman fights for survival after being mauled by a bear in the American wilderness.",i:"https://image.tmdb.org/t/p/w500/ji3ecJphATlVgZNY98spHfaHc4U.jpg",c:"Drama"},
+  {id:27,t:"Blade Runner 2049",d:"A young blade runner unearths a long-buried secret that could plunge society into chaos.",i:"https://image.tmdb.org/t/p/w500/gajva2L0rPYkEWjzgFlBXCAVBE5.jpg",c:"Sci-Fi"},
+  {id:28,t:"Get Out",d:"A Black man visits his white girlfriend's parents and discovers a deeply disturbing secret.",i:"https://image.tmdb.org/t/p/w500/tFXcEccSQMf3lfhfXKSU9iRBpa3.jpg",c:"Horror"},
+  {id:29,t:"1917",d:"Two British soldiers are sent on a near-impossible mission to deliver a message saving 1,600 lives.",i:"https://image.tmdb.org/t/p/w500/iZf0KyrE25z1sage4SYQLMzMsnp.jpg",c:"War"},
+  {id:30,t:"Joker",d:"A failed comedian begins a downward spiral into madness that leads to a life of violent crime.",i:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg",c:"Drama"},
+  {id:31,t:"Knives Out",d:"A detective investigates the death of the patriarch of an eccentric, combative wealthy family.",i:"https://image.tmdb.org/t/p/w500/pThyQovXQrws2vTOQL5oG7SCWDP.jpg",c:"Mystery"},
+  {id:32,t:"Dune",d:"A noble family becomes embroiled in a war for control over the galaxy's most valuable asset.",i:"https://image.tmdb.org/t/p/w500/d5NXSklpcvwN3Y1veneoxGNQScY.jpg",c:"Sci-Fi"},
+  {id:33,t:"No Country for Old Men",d:"Violence and mayhem ensue after a hunter stumbles upon a drug deal gone wrong in Texas.",i:"https://image.tmdb.org/t/p/w500/stM0VSYC6GNqPgVcv5HFICFT1g8.jpg",c:"Thriller"},
+  {id:34,t:"The Social Network",d:"The founding of Facebook leads to legal battles and a bitter falling out among friends.",i:"https://image.tmdb.org/t/p/w500/n0ybibhJtQ5icDqTp8eRytcIHso.jpg",c:"Drama"},
+  {id:35,t:"Django Unchained",d:"A freed slave teams with a bounty hunter to rescue his wife from a brutal Mississippi plantation.",i:"https://image.tmdb.org/t/p/w500/7oWY8VDWW7thTzWh3OKYRkWUlD5.jpg",c:"Western"},
+  {id:36,t:"The Wolf of Wall Street",d:"Based on the true story of Jordan Belfort's rise to a wealthy stock-broker living the high life.",i:"https://image.tmdb.org/t/p/w500/34m2tygAYBGqA9MXKhRDtzYd4Ld.jpg",c:"Drama"},
+  {id:37,t:"Her",d:"A writer develops an unlikely relationship with an operating system designed to meet his every need.",i:"https://image.tmdb.org/t/p/w500/eCOtqtfvn7mxGCGuYAqMnRRFDIc.jpg",c:"Romance"},
+  {id:38,t:"Gone Girl",d:"A man's life unravels when his wife disappears and the media circus begins to close in.",i:"https://image.tmdb.org/t/p/w500/tXJSSlEe4oLmFWtiKEStf3eWuiJ.jpg",c:"Thriller"},
+  {id:39,t:"Ex Machina",d:"A programmer is invited to administer the Turing test to an AI robot with human-like consciousness.",i:"https://image.tmdb.org/t/p/w500/btPlH9nMDHfW85XnvIHHZoHGCeF.jpg",c:"Sci-Fi"},
+  {id:40,t:"Moonlight",d:"A young black man grapples with his identity and sexuality across three defining chapters of his life.",i:"https://image.tmdb.org/t/p/w500/4911T5FbJ9eAlnL983QVRBqpBEQ.jpg",c:"Drama"},
+  {id:41,t:"Black Swan",d:"A ballet dancer wins the lead in Swan Lake but slowly loses her grip on sanity.",i:"https://image.tmdb.org/t/p/w500/b35mhbCjJoLhdsWNFVG9FoEWwXk.jpg",c:"Thriller"},
+  {id:42,t:"Arrival",d:"A linguist works with the military to communicate with alien lifeforms after they land on Earth.",i:"https://image.tmdb.org/t/p/w500/x2FJsf1ElAgr63Y3PNPtJrcmpoe.jpg",c:"Sci-Fi"},
+  {id:43,t:"Everything Everywhere All at Once",d:"A middle-aged Chinese immigrant is swept up in an adventure where she alone can save the multiverse.",i:"https://image.tmdb.org/t/p/w500/w3LxiVYdWWRvEVdn5RYq6jIqkb1.jpg",c:"Sci-Fi"},
+  {id:44,t:"Top Gun: Maverick",d:"After more than thirty years, Maverick is still pushing the envelope as a top naval aviator.",i:"https://image.tmdb.org/t/p/w500/62HCnUTziyWcpDabo8diEwYB2LV.jpg",c:"Action"},
+  {id:45,t:"Oppenheimer",d:"The story of J. Robert Oppenheimer's role in the development of the atomic bomb during WWII.",i:"https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",c:"Drama"},
+  {id:46,t:"Barbie",d:"Barbie and Ken go on a journey of self-discovery after leaving the perfect world of Barbieland.",i:"https://image.tmdb.org/t/p/w500/iuFNMS8vlbMGNyg1q8ZtEuPBmgB.jpg",c:"Comedy"},
+  {id:47,t:"Spider-Man: Into the Spider-Verse",d:"Teen Miles Morales becomes Spider-Man and crosses paths with alternate versions of the hero.",i:"https://image.tmdb.org/t/p/w500/iiZZdoQBEYBv6id8su7ImL0oCbD.jpg",c:"Animation"},
+  {id:48,t:"Coco",d:"A young boy who aspires to be a musician is magically transported to the Land of the Dead.",i:"https://image.tmdb.org/t/p/w500/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg",c:"Animation"},
+  {id:49,t:"Soul",d:"A musician who has lost his passion for music is transported out of his body before a big gig.",i:"https://image.tmdb.org/t/p/w500/hm58Jw4Lw8OIeECIq5qyPYhAeRJ.jpg",c:"Animation"},
+  {id:50,t:"The Truman Show",d:"An insurance salesman discovers his whole life is actually a reality TV show watched by millions.",i:"https://image.tmdb.org/t/p/w500/vuza0WqY239yBXOadKlGwJsZJFE.jpg",c:"Drama"},
+  {id:51,t:"Catch Me If You Can",d:"A teenager cons people by posing as a Pan Am pilot, a doctor, and a legal prosecutor.",i:"https://image.tmdb.org/t/p/w500/uYqewGRFpePb3zJHEONPqiYBOjH.jpg",c:"Crime"},
+  {id:52,t:"The Departed",d:"An undercover cop and a mole in the police attempt to identify each other while working for a gang.",i:"https://image.tmdb.org/t/p/w500/nT97ifVT2J1yMQmeq20Qblg61T.jpg",c:"Crime"},
+  {id:53,t:"Casino Royale",d:"James Bond's first mission as 007 takes him to a high-stakes poker game in Montenegro.",i:"https://image.tmdb.org/t/p/w500/34DF0VHMsRgC6gYvBQNyiZUEKOA.jpg",c:"Action"},
+  {id:54,t:"Pan's Labyrinth",d:"In post-WWII Spain, a girl discovers a dangerous fantasy world while her stepfather hunts rebels.",i:"https://image.tmdb.org/t/p/w500/htM7As1mNOoX8LLlDhv9OOGWQtG.jpg",c:"Fantasy"},
+  {id:55,t:"Drive",d:"A Hollywood stuntman who moonlights as a getaway driver falls for his neighbor.",i:"https://image.tmdb.org/t/p/w500/602vevIURmpzkMPtIEoGcG6AJZW.jpg",c:"Crime"},
+  {id:56,t:"Prisoners",d:"When his daughter goes missing, a desperate father takes matters into his own hands.",i:"https://image.tmdb.org/t/p/w500/iLBdEEyKAVxFZUggFyoGm7jdj89.jpg",c:"Thriller"},
+  {id:57,t:"There Will Be Blood",d:"A determined prospector begins a ruthless rise to power during California's early oil boom.",i:"https://image.tmdb.org/t/p/w500/fa0RDkAlCec0STeMNAhPaF89q6U.jpg",c:"Drama"},
+  {id:58,t:"City of God",d:"In the slums of Rio de Janeiro, two boys grow up and their lives take very different paths.",i:"https://image.tmdb.org/t/p/w500/k7eYdWvhYQyRQoU2TB2A2Xu2grZ.jpg",c:"Crime"},
+  {id:59,t:"Oldboy",d:"After being kidnapped and imprisoned for fifteen years, a man is suddenly released and seeks answers.",i:"https://image.tmdb.org/t/p/w500/pWDtjs568ZfOTMbURQBYuT4Qxka.jpg",c:"Thriller"},
+  {id:60,t:"Amelie",d:"A shy Parisian waitress decides to change the lives of those around her for the better.",i:"https://image.tmdb.org/t/p/w500/iWkPSMO0tlCRbmcnqrRhLvDIGhj.jpg",c:"Romance"},
+  {id:61,t:"Life of Pi",d:"A young man who survives a disaster at sea is hurtled into an epic journey with a Bengal tiger.",i:"https://image.tmdb.org/t/p/w500/t4aXJ0MXMvgYpXGGlFOoMExMQUL.jpg",c:"Drama"},
+  {id:62,t:"Black Panther",d:"T'Challa returns home as king of Wakanda but finds his sovereignty challenged by a powerful enemy.",i:"https://image.tmdb.org/t/p/w500/uxzzxijgPIY7slzFvMotPv8wjKA.jpg",c:"Action"},
+  {id:63,t:"Avengers: Infinity War",d:"The Avengers and their allies must be willing to sacrifice all to defeat the powerful Thanos.",i:"https://image.tmdb.org/t/p/w500/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg",c:"Action"},
+  {id:64,t:"Thor: Ragnarok",d:"Imprisoned on Sakaar, Thor must race against time to return to Asgard and stop Ragnarok.",i:"https://image.tmdb.org/t/p/w500/rzRwTcFvttcN1ZpX2xv4j3tSdJu.jpg",c:"Action"},
+  {id:65,t:"Guardians of the Galaxy",d:"A group of intergalactic criminals must pull together to stop a fanatical warrior with a powerful weapon.",i:"https://image.tmdb.org/t/p/w500/r7vmZjiyZw9rpJMQJdXpjgiCOk9.jpg",c:"Action"},
+  {id:66,t:"Logan",d:"In 2029, a weary Logan cares for an ailing Professor X while protecting a young mutant girl.",i:"https://image.tmdb.org/t/p/w500/fnbjcRDYn6YviCcePDnGdyAkYsB.jpg",c:"Action"},
+  {id:67,t:"Shutter Island",d:"US Marshal Teddy Daniels investigates the disappearance of a murderer from a hospital for the criminally insane.",i:"https://image.tmdb.org/t/p/w500/kfczDvzNWHcRFHCXfioiQ0Vod4a.jpg",c:"Thriller"},
+  {id:68,t:"Memento",d:"A man with short-term memory loss attempts to track down his wife's murderer using tattoos and Polaroids.",i:"https://image.tmdb.org/t/p/w500/yuNs09hvpHVU1cXnO8o4rteiAfZ.jpg",c:"Mystery"},
+  {id:69,t:"Requiem for a Dream",d:"The drug-induced utopias of four Coney Island people are shattered when their addictions run deep.",i:"https://image.tmdb.org/t/p/w500/nOd6vjEmzCT0k4VYqsA2hwyi87C.jpg",c:"Drama"},
+  {id:70,t:"Eternal Sunshine of the Spotless Mind",d:"A couple undergoes a medical procedure to have each other erased from their memories after a breakup.",i:"https://image.tmdb.org/t/p/w500/5MwkWH9tYHv3mV9OiF0wMaxSSbq.jpg",c:"Romance"},
+  {id:71,t:"Kill Bill Vol. 1",d:"After awakening from a coma, a woman seeks revenge on the assassins who tried to kill her.",i:"https://image.tmdb.org/t/p/w500/v7TaX8kXMXs5yFFGR41guUDNcnB.jpg",c:"Action"},
+  {id:72,t:"Se7en",d:"Two detectives chase a serial killer who uses the seven deadly sins as his calling card motives.",i:"https://image.tmdb.org/t/p/w500/69Sns8WoET6CfaYlIkHbla4l7nC.jpg",c:"Thriller"},
+  {id:73,t:"The Usual Suspects",d:"A con man in police custody tells the story of a heist gone wrong and a mysterious criminal mastermind.",i:"https://image.tmdb.org/t/p/w500/bUVtdKa9t5R7XBg4ro14aI5pGGo.jpg",c:"Mystery"},
+  {id:74,t:"Heat",d:"A group of professional bank robbers start to feel the heat from police when they execute a brazen robbery.",i:"https://image.tmdb.org/t/p/w500/zMyfPUelumio3tiDKPffaUpsQTD.jpg",c:"Crime"},
+  {id:75,t:"12 Angry Men",d:"A jury holdout attempts to prevent a miscarriage of justice by forcing his colleagues to reconsider evidence.",i:"https://image.tmdb.org/t/p/w500/ppd84D2i9W8jNBGDDKRp6X6GEKm.jpg",c:"Drama"},
+  {id:76,t:"The Green Mile",d:"The lives of guards on Death Row are profoundly affected by a gentle giant inmate with a mysterious gift.",i:"https://image.tmdb.org/t/p/w500/velWPhVMQeQKcxggNEU8YmU1K8.jpg",c:"Drama"},
+  {id:77,t:"American History X",d:"A former neo-nazi skinhead tries to prevent his younger brother from going down the same wrong path.",i:"https://image.tmdb.org/t/p/w500/sKnE8HTOG77E8sOrBg1o3TSLI86.jpg",c:"Drama"},
+  {id:78,t:"Lost in Translation",d:"An aging American movie star and a neglected young woman form an unlikely bond in Tokyo.",i:"https://image.tmdb.org/t/p/w500/6Puc2mOgvVjJHPYNJZ4Hq0HqOlz.jpg",c:"Drama"},
+  {id:79,t:"A Beautiful Mind",d:"A troubled mathematician accepts a mysterious assignment that leads him into a dangerous conspiracy.",i:"https://image.tmdb.org/t/p/w500/2WXopuuuopDMRBCJHMJD4nbfAUL.jpg",c:"Drama"},
+  {id:80,t:"District 9",d:"An extraterrestrial race forced to live in slums finds a kindred spirit in a government agent.",i:"https://image.tmdb.org/t/p/w500/tuFaWiqX0TXoXDiEgSBSKFHgUPY.jpg",c:"Sci-Fi"},
+  {id:81,t:"Moon",d:"An astronaut nearing the end of his three-year stint on the Moon begins to question everything around him.",i:"https://image.tmdb.org/t/p/w500/oWJF9hMfp3YlsYjrCiWdTNYTuUq.jpg",c:"Sci-Fi"},
+  {id:82,t:"Zodiac",d:"A cartoonist and a reporter become obsessed with tracking down the Zodiac killer in San Francisco.",i:"https://image.tmdb.org/t/p/w500/qvCvQGnIYrjxnuPCEYrFxQFaUr9.jpg",c:"Mystery"},
+  {id:83,t:"Birdman",d:"A faded superhero actor attempts to revive his career by writing and starring in a Broadway play.",i:"https://image.tmdb.org/t/p/w500/nFNBTi7SvdDo66OCMTBIBF1G3qE.jpg",c:"Drama"},
+  {id:84,t:"The Hateful Eight",d:"In post-Civil War Wyoming, eight strangers converge at a stagecoach waystation during a blizzard.",i:"https://image.tmdb.org/t/p/w500/tPkPR04DZHF4fKx9lOi45OtxEgN.jpg",c:"Western"},
+  {id:85,t:"Inglourious Basterds",d:"In Nazi-occupied France, a plan by Jewish U.S. soldiers and a theater owner to kill Nazi leaders unfolds.",i:"https://image.tmdb.org/t/p/w500/7sfbEnaARXDDhKm0CZ7D7uc2sbo.jpg",c:"War"},
+  {id:86,t:"The Martian",d:"An astronaut becomes stranded on Mars after his team assumes him dead and must figure out how to survive.",i:"https://image.tmdb.org/t/p/w500/5BHuvQ6p9kfc091Z8RiFNhCwL4b.jpg",c:"Sci-Fi"},
+  {id:87,t:"Gravity",d:"Two astronauts work together to survive after an accident leaves them adrift in the vastness of space.",i:"https://image.tmdb.org/t/p/w500/uVsZBqTRjRuI8gb3mfFVZ9i9ZQNS.jpg",c:"Sci-Fi"},
+  {id:88,t:"Children of Men",d:"In a future where humanity has become infertile, a civil servant must escort a miraculous pregnant woman.",i:"https://image.tmdb.org/t/p/w500/5WndSMnRwMHeFMCnLObjEMXkFgN.jpg",c:"Sci-Fi"},
+  {id:89,t:"The Pianist",d:"A Polish Jewish musician struggles to survive the destruction of the Warsaw ghetto during WWII.",i:"https://image.tmdb.org/t/p/w500/2hFvxCCWrTmCYwfy7yum0GKRi3Y.jpg",c:"Drama"},
+  {id:90,t:"Crouching Tiger Hidden Dragon",d:"Two warriors pursue a mysterious young noblewoman who has stolen a legendary sword in imperial China.",i:"https://image.tmdb.org/t/p/w500/eKoL42AEFzqCEBi1YNONGXq3p7M.jpg",c:"Action"},
+  {id:91,t:"The Batman",d:"Batman ventures into Gotham City's underworld when a sadistic killer leaves behind a series of cryptic clues.",i:"https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg",c:"Action"},
+  {id:92,t:"Hereditary",d:"A grieving family is haunted by dark mysteries and a sinister presence after the death of their grandmother.",i:"https://image.tmdb.org/t/p/w500/p9YMtPFJlFIBCnJz5URXF9IDiEn.jpg",c:"Horror"},
+  {id:93,t:"Tenet",d:"A secret agent embarks on a dangerous global mission through the world of international espionage.",i:"https://image.tmdb.org/t/p/w500/k68nPLbIST6NP96JmTxmZijZTr8.jpg",c:"Sci-Fi"},
+  {id:94,t:"Room",d:"A woman and her young son escape from years of captivity and must adapt to the outside world.",i:"https://image.tmdb.org/t/p/w500/b96hquQFTPZSwDJjOW71aR3dIKU.jpg",c:"Drama"},
+  {id:95,t:"Deadpool",d:"A former Special Forces operative turned mercenary is subjected to an experiment giving him healing powers.",i:"https://image.tmdb.org/t/p/w500/fSRb7vyIP8rQpL05zELWjKhMLgi.jpg",c:"Action"},
+  {id:96,t:"Wonder Woman",d:"Diana, an Amazonian warrior, leaves home to fight a war and stop the powerful god of war.",i:"https://image.tmdb.org/t/p/w500/gfJGlDaHuWimErCr5Ql0I8x9QSy.jpg",c:"Action"},
+  {id:97,t:"American Beauty",d:"A middle-aged suburban father experiences a life-changing mid-life crisis and obsession.",i:"https://image.tmdb.org/t/p/w500/wby9315QzAL4j36KOpWkPNMuBao.jpg",c:"Drama"},
+  {id:98,t:"Silence of the Lambs",d:"A young FBI cadet must receive the help of an incarcerated cannibal to catch another serial killer.",i:"https://image.tmdb.org/t/p/w500/rplLJ2hPcOQmkFhTqUte0MkEaO2.jpg",c:"Thriller"},
+  {id:99,t:"Star Wars: A New Hope",d:"Luke Skywalker joins forces with a Jedi Knight and a roguish smuggler to rescue a princess.",i:"https://image.tmdb.org/t/p/w500/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg",c:"Sci-Fi"},
+  {id:100,t:"The Empire Strikes Back",d:"After the Rebels are overpowered by the Empire, Luke Skywalker begins his Jedi training with Yoda.",i:"https://image.tmdb.org/t/p/w500/2l05cFWJacyIsTpsqSgH0wQXe4V.jpg",c:"Sci-Fi"},
+  {id:101,t:"Inception 2010",d:"A thief plants ideas deep in dreams — a mind-bending heist thriller by Christopher Nolan.",i:"https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",c:"Sci-Fi"},
+  {id:102,t:"Doctor Strange",d:"A former neurosurgeon embarks on a journey of healing only to be drawn into a world of the mystic arts.",i:"https://image.tmdb.org/t/p/w500/xfWac8MTYDxujaxgPVcRD0pVs5X.jpg",c:"Action"},
+  {id:103,t:"Midsommar",d:"A couple travels to Sweden to visit a rural hometown's midsummer festival that takes a sinister turn.",i:"https://image.tmdb.org/t/p/w500/7LEI8ulZzO5gy9Ww2NVCrKmHeDZ.jpg",c:"Horror"},
+  {id:104,t:"The Lighthouse",d:"Two lighthouse keepers try to maintain their sanity while living on a remote and mysterious island.",i:"https://image.tmdb.org/t/p/w500/3nGVArcD4OeKfa8IFPsFIuDGaF5.jpg",c:"Horror"},
+  {id:105,t:"Portrait of a Lady on Fire",d:"On an isolated island in Brittany, a female painter falls in love with the subject of her portrait.",i:"https://image.tmdb.org/t/p/w500/3l5nm7bxOfOHE3GzMzOcbS4RxQ1.jpg",c:"Romance"},
+];
+
+let idx=0,view='swipe',flt='loved',myY=0,myN=0;
+let votes={};
+M.forEach(m=>{votes[m.id]={yes:0,no:0}});
+let dragging=false,sx=0,sy=0,dx=0,dy=0;
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function resetApp(){
+  idx=0;myY=0;myN=0;
+  M.forEach(m=>{votes[m.id]={yes:0,no:0}});
+  sv('swipe');
+}
+
+function sv(v){
+  view=v;
+  document.getElementById('t1').className='tab'+(v==='swipe'?' on':'');
+  document.getElementById('t2').className='tab'+(v==='results'?' on':'');
+  paint();
+}
+
+function paint(){
+  const b=document.getElementById('body');
+  if(view==='results'){b.innerHTML=buildR();return}
+  if(idx>=M.length){b.innerHTML=buildEnd();return}
+  b.innerHTML=buildS();
+  bindDrag();
+}
+
+function buildS(){
+  const pct=Math.round(idx/M.length*100);
+  let cards='';
+  for(let i=Math.min(2,M.length-idx-1);i>=0;i--){
+    const m=M[idx+i];
+    cards+=`<div class="card c${i}" id="C${i}">
+      <img src="${esc(m.i)}" draggable="false" onerror="this.style.background='#222'">
+      <div class="grad"></div>
+      <div class="yes-stamp" id="ys">YES</div>
+      <div class="no-stamp" id="ns">NOPE</div>
+      <div class="info">
+        <div class="cat">${esc(m.c)}</div>
+        <div class="ttl">${esc(m.t)}</div>
+        <div class="dsc">${esc(m.d)}</div>
+      </div>
+    </div>`;
+  }
+  return `
+  <div style="height:3px;background:#1a1a2e;border-radius:2px;margin-bottom:6px;flex-shrink:0">
+    <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#7c6fff,#a78bfa);border-radius:2px;transition:width .3s"></div>
+  </div>
+  <div style="font-size:11px;color:#555;margin-bottom:8px;flex-shrink:0">${idx} / ${M.length} voted</div>
+  <div class="stage">${cards}</div>
+  <div class="btns">
+    <button class="btn bno" onclick="vote('no')">✕</button>
+    <button class="btn bskip" onclick="skip()">↺</button>
+    <button class="btn byes" onclick="vote('yes')">♥</button>
+  </div>`;
+}
+
+function buildEnd(){
+  return `<div class="end">
+    <div class="em">🎉</div>
+    <div class="etl">All ${M.length} movies done!</div>
+    <div class="esb">You swiped every film.<br>See the global results below.</div>
+    <div class="estats">
+      <div class="sbox"><div class="snum y">${myY}</div><div class="slbl">👍 Yes</div></div>
+      <div class="sbox"><div class="snum n">${myN}</div><div class="slbl">👎 No</div></div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="ecta" onclick="sv('results')">See Results →</button>
+      <button class="ecta" style="background:#1a1a2e;color:#7c6fff" onclick="resetApp()">↺ Restart</button>
+    </div>
+  </div>`;
+}
+
+function buildR(){
+  let s=[...M].map(m=>({...m,...votes[m.id],tot:votes[m.id].yes+votes[m.id].no}));
+  if(flt==='loved')s.sort((a,b)=>{const pa=a.tot?a.yes/a.tot:0,pb=b.tot?b.yes/b.tot:0;return pb-pa});
+  else if(flt==='divisive')s.sort((a,b)=>{const ea=a.tot?Math.abs(a.yes-a.no)/a.tot:1,eb=b.tot?Math.abs(b.yes-b.no)/b.tot:1;return ea-eb});
+  else s.sort((a,b)=>b.tot-a.tot);
+  const rows=s.map((m,i)=>{
+    const rc=i===0?'gg':i===1?'ss':i===2?'bb':'';
+    const pct=m.tot?Math.round(m.yes/m.tot*100):0;
+    return `<div class="ri">
+      <div class="rrank ${rc}">${i+1}</div>
+      <img class="rthumb" src="${esc(m.i)}" loading="lazy" onerror="this.style.background='#222'">
+      <div class="rinfo">
+        <div class="rttl">${esc(m.t)}</div>
+        <div class="rbar"><div class="rfill" style="width:${pct}%"></div></div>
+        <div class="rnums"><span class="yn">👍${m.yes}</span><span class="nn">👎${m.no}</span><span class="pn">${pct}%</span></div>
+      </div>
+    </div>`;
+  }).join('');
+  const fs=[{v:'loved',l:'❤️ Most Loved'},{v:'divisive',l:'⚡ Divisive'},{v:'voted',l:'🔥 Most Voted'}];
+  return `<div class="rvw">
+    <div class="rhdr">
+      <div class="rtitle">Rankings — ${M.length} Films</div>
+      <div class="frow">${fs.map(f=>`<button class="fb${flt===f.v?' on':''}" onclick="setF('${f.v}')">${f.l}</button>`).join('')}</div>
+    </div>
+    <div class="rlist">${rows||'<div style="color:#555;text-align:center;padding:40px">No votes yet — go swipe!</div>'}</div>
+  </div>`;
+}
+
+function setF(f){flt=f;paint()}
+
+function flyOut(choice,cb){
+  const card=document.getElementById('C0');
+  if(!card){cb();return}
+  const tx=choice==='yes'?600:-600;
+  const rot=choice==='yes'?35:-35;
+  card.style.transition='transform 0.36s ease-in,opacity 0.36s ease-in';
+  card.style.transform=`translateX(${tx}px) rotate(${rot}deg)`;
+  card.style.opacity='0';
+  setTimeout(cb,340);
+}
+
+function vote(choice){
+  const m=M[idx];if(!m)return;
+  votes[m.id][choice]++;
+  if(choice==='yes')myY++;else myN++;
+  idx++;
+  flyOut(choice,()=>paint());
+}
+
+function skip(){idx++;paint()}
+
+function bindDrag(){
+  const card=document.getElementById('C0');
+  if(!card)return;
+  dragging=false;dx=0;dy=0;
+
+  function getXY(e){
+    if(e.touches&&e.touches.length)return[e.touches[0].clientX,e.touches[0].clientY];
+    return[e.clientX,e.clientY];
+  }
+
+  function start(e){
+    dragging=true;
+    [sx,sy]=getXY(e);
+    dx=0;dy=0;
+    card.style.transition='none';
+    e.preventDefault();
+  }
+
+  function move(e){
+    if(!dragging)return;
+    const[cx,cy]=getXY(e);
+    dx=cx-sx;dy=cy-sy;
+    card.style.transform=`translate(${dx}px,${dy*0.1}px) rotate(${dx*0.08}deg)`;
+    const ys=document.getElementById('ys');
+    const ns=document.getElementById('ns');
+    if(ys)ys.style.opacity=dx>0?Math.min(dx/70,1):0;
+    if(ns)ns.style.opacity=dx<0?Math.min(-dx/70,1):0;
+    e.preventDefault();
+  }
+
+  function end(){
+    if(!dragging)return;
+    dragging=false;
+    if(dx>80){vote('yes')}
+    else if(dx<-80){vote('no')}
+    else{
+      card.style.transition='transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275)';
+      card.style.transform='';
+      const ys=document.getElementById('ys'),ns=document.getElementById('ns');
+      if(ys)ys.style.opacity=0;
+      if(ns)ns.style.opacity=0;
+    }
+  }
+
+  card.addEventListener('mousedown',start);
+  card.addEventListener('touchstart',start,{passive:false});
+  window.addEventListener('mousemove',move);
+  window.addEventListener('touchmove',move,{passive:false});
+  window.addEventListener('mouseup',end);
+  window.addEventListener('touchend',end);
+}
+
+paint();
+</script>
+</body>
+</html>
